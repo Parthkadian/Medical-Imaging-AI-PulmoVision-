@@ -80,6 +80,10 @@ data/test/
 
 # Training artifacts
 training_log.csv
+!models/training_log.csv
 
-# Large dataset archive
-indiana.zip
+# Node.js
+node_modules/
+.npm/
+
+

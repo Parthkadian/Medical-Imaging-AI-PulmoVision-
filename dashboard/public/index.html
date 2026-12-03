@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulmoVision AI — Clinical Lung Segmentation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ── PulmoVision AI — Kinora Medical Dark-Tech Design System ──────────────── */
+
+:root {
+  /* Kinora Palette */
+  --bg-app: #08090a;
+  --bg-sidebar: #0d0f11;
+  --bg-card: #121417;
+  --bg-card-hover: #171a1e;
+  --bg-card-subtle: #16191d;
+  --bg-surface-glass: rgba(18, 20, 23, 0.75);
+
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-focus: rgba(132, 204, 22, 0.45);
+  --border-glass: rgba(255, 255, 255, 0.08);
+
+  /* Signature Kinora Electric Lime & Accents */
+  --accent-lime: #a3e635;
+  --accent-lime-glow: rgba(163, 230, 53, 0.35);
+  --accent-green-dark: #65a30d;
+  --accent-emerald: #22c55e;
+  --accent-cyan: #2dd4bf;
+  --accent-sky: #38bdf8;
+  --accent-coral: #fb7185;
+  --accent-amber: #fbbf24;
+
+  --text-main: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  --shadow-glow: 0 0 25px rgba(163, 230, 53, 0.25);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --bg-app: #f4f6f8;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-card-subtle: #f1f5f9;
+  --bg-surface-glass: rgba(255, 255, 255, 0.85);
+
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-focus: rgba(101, 163, 13, 0.5);
+  --border-glass: rgba(0, 0, 0, 0.06);
+
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Reset ────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Shell (Kinora Sidebar + Main Body) ───────────────────────────── */
+.kinora-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-app);
+}
+
+/* ── Left Sidebar ─────────────────────────────────────────────────────── */
+.sidebar {
+  width: 250px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 50;
+  flex-shrink: 0;
+  transition: width var(--transition-normal);
+}
+
+.sidebar.collapsed {
+  width: 80px;
+  padding: 1.5rem 0.75rem;
+}
+
+.sidebar.collapsed .brand-meta,
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-item-text,
+.sidebar.collapsed .streak-card,
+.sidebar.collapsed .logout-btn span {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+  padding: 0.35rem;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, rgba(163, 230, 53, 0.14) 0%, rgba(163, 230, 53, 0.03) 65%, transparent 100%);
+  border: 1px solid rgba(163, 230, 53, 0.14);
+}
+
+.brand-logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(163, 230, 53, 0.35);
+  box-shadow: 0 0 18px rgba(163, 230, 53, 0.28);
+}
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  background: linear-gradient(90deg, #ffffff 30%, #a3e635 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .brand-title {
+  background: linear-gradient(90deg, #0f172a 30%, #4d7c0f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-sub {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Navigation items */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+}
+
+.nav-link.active {
+  background: rgba(163, 230, 53, 0.12);
+  color: var(--accent-lime);
+  border-color: rgba(163, 230, 53, 0.25);
+  box-shadow: 0 0 15px rgba(163, 230, 53, 0.08);
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* Sidebar Streak / Model Card (Kinora Bottom Widget) */
+.streak-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.streak-title {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.streak-metric {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0.25rem 0 0.5rem 0;
+}
+
+.streak-flame {
+  color: var(--accent-lime);
+  filter: drop-shadow(0 0 6px var(--accent-lime));
+}
+
+.streak-dots {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+.dot-day {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dot-day.active {
+  background: var(--accent-lime);
+  box-shadow: 0 0 6px var(--accent-lime);
+}
+
+.sidebar-footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.logout-btn:hover {
+  color: var(--accent-coral);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+/* ── Main Content Area ────────────────────────────────────────────────── */
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* ── Top Bar ──────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: var(--bg-app);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.sidebar-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sidebar-toggle-btn:hover {
+  border-color: var(--border-focus);
+  color: var(--text-main);
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.55rem 1.25rem;
+  width: 320px;
+  transition: border-color var(--transition-fast);
+}
+
+.search-bar:focus-within {
+  border-color: var(--accent-lime);
+  box-shadow: 0 0 12px rgba(163, 230, 53, 0.2);
+}
+
+.search-bar input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.search-bar svg {
+  color: var(--text-muted);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.4rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pulse-green {
+  background: var(--accent-lime);
+  box-shadow: 0 0 10px var(--accent-lime);
+  animation: pulse-dot 1.8s infinite;
+}
+
+.pulse-red {
+  background: var(--accent-coral);
+  box-shadow: 0 0 10px var(--accent-coral);
+}
+
+.pulse-gray {
+  background: var(--text-muted);
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.latency-tag {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 0.55rem;
+}
+
+.top-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.top-icon-btn:hover {
+  border-color: var(--border-focus);
+  color: var(--text-main);
+}
+
+.notification-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent-lime);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--accent-lime);
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-lime);
+  background: var(--bg-card-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.25);
+  cursor: pointer;
+}
+
+/* ── Kinora Dashboard Grid ────────────────────────────────────────────── */
+.dashboard-grid {
+  padding: 0.5rem 2rem 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Top Bento Row (Hero Banner + Activity Rings + Macros Donut) ──────── */
+.bento-row-top {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1200px) {
+  .bento-row-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hero Banner Card */
+.hero-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-left-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  z-index: 2;
+}
+
+.hero-right-col {
+  width: 190px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-bg-graphic {
+  position: absolute;
+  right: -20px;
+  bottom: -30px;
+  width: 240px;
+  height: 240px;
+  opacity: 0.22;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent-lime) 0%, transparent 70%);
+  filter: blur(40px);
+}
+
+.hero-anatomy-art,
+.hero-anatomy-img {
+  width: 100%;
+  height: 100%;
+  max-width: 190px;
+  max-height: 225px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 58%, transparent 100%);
+  filter: drop-shadow(0 0 18px rgba(163, 230, 53, 0.35));
+}
+
+.hero-header {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-salutation {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.hero-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ecg-mini {
+  color: var(--accent-lime);
+  font-size: 1.2rem;
+  filter: drop-shadow(0 0 6px var(--accent-lime));
+}
+
+.hero-subtitle {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  margin-top: 0.4rem;
+  line-height: 1.45;
+}
+
+/* Floating Glass Stat Pills inside Hero */
+.hero-stats-row {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-stat-pill {
+  background: rgba(8, 9, 10, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+}
+
+.stat-pill-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(163, 230, 53, 0.15);
+  color: var(--accent-lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.stat-pill-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.stat-pill-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+.stat-pill-sub {
+  font-size: 0.72rem;
+  color: var(--accent-lime);
+  font-weight: 600;
+}
+
+/* ── Card Header Common ───────────────────────────────────────────────── */
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.card-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.select-pill {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ── Activity Rings Card (Kinora Progress Center Card) ────────────────── */
+.activity-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.rings-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0.5rem 0;
+}
+
+.rings-svg {
+  width: 170px;
+  height: 170px;
+}
+
+.ring-bg {
+  stroke: rgba(255, 255, 255, 0.06);
+}
+
+.ring-outer {
+  stroke: var(--accent-lime);
+  stroke-dasharray: 440;
+  stroke-dashoffset: 22; /* ~95% Dice */
+  filter: drop-shadow(0 0 8px var(--accent-lime));
+  transition: stroke-dashoffset 1s ease;
+}
+
+.ring-middle {
+  stroke: var(--accent-emerald);
+  stroke-dasharray: 345;
+  stroke-dashoffset: 34; /* ~90% IoU */
+  filter: drop-shadow(0 0 6px var(--accent-emerald));
+  transition: stroke-dashoffset 1s ease;
+}
+
+.ring-inner {
+  stroke: var(--accent-cyan);
+  stroke-dasharray: 250;
+  stroke-dashoffset: 175; /* ~30% Coverage */
+  transition: stroke-dashoffset 1s ease;
+}
+
+.rings-metrics-row {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.ring-metric-col {
+  text-align: center;
+}
+
+.metric-col-icon {
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.metric-col-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.metric-col-val {
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+.metric-col-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* ── Macros / Donut Breakdown Card (Kinora Right Card) ────────────────── */
+.donut-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.donut-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0.5rem 0;
+}
+
+.donut-svg {
+  width: 160px;
+  height: 160px;
+  transform: rotate(-90deg);
+}
+
+.donut-center-info {
+  position: absolute;
+  text-align: center;
+}
+
+.donut-center-val {
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+.donut-center-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.donut-legend {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.legend-col {
+  text-align: center;
+}
+
+.legend-pct {
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.legend-dot-lime { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-lime); box-shadow: 0 0 6px var(--accent-lime); }
+.legend-dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-emerald); }
+.legend-dot-teal { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); }
+
+.legend-name {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.legend-grams {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+/* ── Middle Row: Main Clinical Workspace ──────────────────────────────── */
+.workspace-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.5rem;
+}
+
+/* Tabs Header */
+.tabs-kinora {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.85rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab-btn-kinora {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.tab-btn-kinora:hover {
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.tab-btn-kinora.active {
+  background: var(--accent-lime);
+  color: #08090a;
+  border-color: var(--accent-lime);
+  font-weight: 700;
+  box-shadow: 0 0 15px rgba(163, 230, 53, 0.35);
+}
+
+/* Main Split View: Input on left, Viewer on right */
+.workspace-body {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+  .workspace-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Input Panel ──────────────────────────────────────────────────────── */
+.dropzone-kinora {
+  border: 2px dashed rgba(163, 230, 53, 0.35);
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(163, 230, 53, 0.02);
+  transition: all var(--transition-normal);
+}
+
+.dropzone-kinora:hover, .dropzone-kinora.dragover {
+  border-color: var(--accent-lime);
+  background: rgba(163, 230, 53, 0.06);
+  box-shadow: 0 0 20px rgba(163, 230, 53, 0.15);
+}
+
+.dropzone-icon {
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.dropzone-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.browse-accent {
+  color: var(--accent-lime);
+  text-decoration: underline;
+}
+
+.dropzone-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+/* Sample test chips */
+.sample-section {
+  margin-top: 1.25rem;
+}
+
+.sample-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.sample-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.sample-chip {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sample-chip:hover, .sample-chip.active {
+  border-color: var(--accent-lime);
+  color: var(--accent-lime);
+  background: rgba(163, 230, 53, 0.08);
+}
+
+/* Selected File Card */
+.selected-file-box {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.file-info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.file-thumb-square {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+  background-color: #000;
+  border: 1px solid var(--border-subtle);
+}
+
+.file-details {
+  flex: 1;
+  overflow: hidden;
+}
+
+.file-title-txt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-size-txt {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.btn-kinora-primary {
+  background: linear-gradient(135deg, var(--accent-lime), #84cc16);
+  color: #08090a;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 15px rgba(163, 230, 53, 0.3);
+  transition: all var(--transition-fast);
+}
+
+.btn-kinora-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(163, 230, 53, 0.45);
+}
+
+.btn-kinora-secondary {
+  background: var(--bg-card-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-kinora-secondary:hover:not(:disabled) {
+  border-color: var(--accent-lime);
+  color: var(--accent-lime);
+}
+
+.btn-kinora-ghost {
+  background: none;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-kinora-ghost:hover {
+  color: var(--text-main);
+  border-color: var(--border-focus);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Progress Tracker */
+.pipeline-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--bg-card-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.pipeline-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.pipeline-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-lime), var(--accent-emerald));
+  transition: width 0.3s ease;
+}
+
+.pipeline-steps-kinora {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.step-item-k {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.step-dot-k {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.step-item-k.active .step-dot-k { background: var(--accent-lime); box-shadow: 0 0 8px var(--accent-lime); }
+.step-item-k.done .step-dot-k { background: var(--accent-emerald); }
+
+.pipeline-log-txt {
+  font-size: 0.75rem;
+  color: var(--accent-lime);
+  text-align: center;
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+}
+
+/* ── Workspace Stages (Viewer) ────────────────────────────────────────── */
+.viewer-card-pane {
+  background: #000000;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+}
+
+.tool-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.slider-k {
+  accent-color: var(--accent-lime);
+  cursor: pointer;
+}
+
+.select-k {
+  background: var(--bg-card-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.screen-stage {
+  flex: 1;
+  min-height: 480px;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen-empty-placeholder {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 2rem;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.35;
+}
+
+.display-img {
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+/* Overlay Canvas */
+.overlay-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  max-height: 480px;
+}
+
+.base-img {
+  display: block;
+  max-height: 480px;
+  width: auto;
+}
+
+.mask-canvas-el {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Split Curtain Comparison */
+.split-wrap {
+  position: relative;
+  display: inline-block;
+  max-height: 480px;
+  user-select: none;
+}
+
+.split-layer-over {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.split-layer-over img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-height: 480px;
+  max-width: none;
+}
+
+.split-divider-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  cursor: ew-resize;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.split-divider-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-lime);
+  box-shadow: 0 0 10px var(--accent-lime);
+}
+
+.split-divider-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  color: #08090a;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(163, 230, 53, 0.8);
+}
+
+/* ── Bottom Bento Row (Tracking + Trend + Recent Cases) ───────────────── */
+.bento-row-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1200px) {
+  .bento-row-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bottom-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sleep / Coverage Bar Chart */
+.capsule-bars-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 130px;
+  padding-top: 1rem;
+}
+
+.capsule-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.capsule-bar-bg {
+  width: 18px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.capsule-bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent-lime), var(--accent-green-dark));
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.4);
+  transition: height 0.8s ease;
+}
+
+.capsule-bar-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Latency / Sparkline Trend */
+.sparkline-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sparkline-canvas {
+  width: 100%;
+  height: 110px;
+}
+
+/* Recent Cases List (Kinora Upcoming Workouts Style) */
+.cases-list-k {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.case-row-k {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.case-row-k:hover {
+  border-color: var(--accent-lime);
+  background: rgba(163, 230, 53, 0.06);
+}
+
+.case-row-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background-size: cover;
+  background-position: center;
+  background-color: #000;
+  flex-shrink: 0;
+}
+
+.case-row-details {
+  flex: 1;
+  overflow: hidden;
+}
+
+.case-row-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.case-row-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.case-row-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: rgba(163, 230, 53, 0.15);
+  color: var(--accent-lime);
+}
+
+/* ── Other Tabs Content: Diagnostics, Training, Export ────────────────── */
+.diagnostics-bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .diagnostics-bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diag-subcard {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.diag-subcard h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+/* Bilateral bar */
+.split-bar-wrap {
+  display: flex;
+  height: 36px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.split-l { background: var(--accent-lime); color: #08090a; font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
+.split-r { background: var(--accent-emerald); color: #08090a; font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
+
+/* Export Hub Grid */
+.export-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.export-tile {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.export-tile-icon { font-size: 1.8rem; }
+.export-tile h4 { font-size: 0.92rem; }
+.export-tile p { font-size: 0.75rem; color: var(--text-muted); flex: 1; }
+
+/* ── Slide-Over History Drawer ────────────────────────────────────────── */
+.history-drawer-k {
+  position: fixed;
+  top: 0;
+  right: -360px;
+  width: 340px;
+  height: 100vh;
+  background: var(--bg-sidebar);
+  border-left: 1px solid var(--border-subtle);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8);
+  z-index: 200;
+  transition: right var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+}
+
+.history-drawer-k.open { right: 0; }
+
+.drawer-head-k {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.drawer-list-k {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ── Modal Settings ───────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+}
+
+.modal-box {
+  width: 90%;
+  max-width: 480px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-content {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.input-txt {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.85rem;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.input-txt:focus {
+  outline: none;
+  border-color: var(--accent-lime);
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.25);
+}
+
+.modal-action-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Toast ────────────────────────────────────────────────────────────── */
+.toast-shelf {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 400;
+}
+
+.toast-k {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: slide-toast 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slide-toast {
+  from { transform: translateX(50px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.hidden { display: none !important; }
+
+</style>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫁</text></svg>">
+</head>
+<body>
+  <div class="kinora-shell">
+    
+    <!-- ── Left Sidebar (Kinora Rail Navigation) ────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/pulmovision-logo.jpg" alt="PulmoVision Logo" class="brand-logo-img">
+        <div class="brand-meta">
+          <div class="brand-title">PulmoVision</div>
+          <div class="brand-sub">Clinical Imaging Hub</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-target-tab="overlayTab">
+          <span class="nav-icon">🎛️</span>
+          <span class="nav-item-text">Dashboard</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="overlayTab">
+          <span class="nav-icon">🩻</span>
+          <span class="nav-item-text">Clinical Overlay</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="compareTab">
+          <span class="nav-icon">🔄</span>
+          <span class="nav-item-text">Split Curtain</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="maskTab">
+          <span class="nav-icon">🫁</span>
+          <span class="nav-item-text">Binary Mask</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="diagnosticsTab">
+          <span class="nav-icon">📊</span>
+          <span class="nav-item-text">Diagnostics</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="analysisTab">
+          <span class="nav-icon">🧠</span>
+          <span class="nav-item-text">AI Analysis</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="trainingTab">
+          <span class="nav-icon">📈</span>
+          <span class="nav-item-text">Training Curves</span>
+        </button>
+
+        <button class="nav-link" data-target-tab="exportTab">
+          <span class="nav-icon">💾</span>
+          <span class="nav-item-text">Export Hub</span>
+        </button>
+
+        <button class="nav-link" id="navSettingsBtn">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-item-text">API Config</span>
+        </button>
+      </nav>
+
+      <!-- Kinora Bottom Streak Card: Active Model Status -->
+      <div class="streak-card">
+        <div class="streak-title">Benchmark Status</div>
+        <div class="streak-metric">
+          <span class="streak-flame">⚡</span>
+          <span>0.952 Dice</span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Attention U-Net · Indiana CXR</div>
+        <div class="streak-dots">
+          <span class="dot-day active" title="Model Weights"></span>
+          <span class="dot-day active" title="Attention Gates"></span>
+          <span class="dot-day active" title="EfficientNet"></span>
+          <span class="dot-day active" title="BCE+Dice"></span>
+          <span class="dot-day active" title="QC Rules"></span>
+          <span class="dot-day active" title="FastAPI"></span>
+          <span class="dot-day active" title="Node Server"></span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="historyToggleBtn">
+          <span>📋</span>
+          <span>Session History (<span id="historyCount">0</span>)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main Workspace Content ───────────────────────────────────────── -->
+    <div class="main-wrapper">
+      
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Toggle Sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div class="search-bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search Indiana CXR cases, patient IDs...">
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Backend API Health Pill -->
+          <div class="status-pill" id="apiStatusPill">
+            <span class="status-dot pulse-gray" id="apiStatusDot"></span>
+            <span id="apiStatusText">Checking Backend...</span>
+            <span class="latency-tag" id="apiLatencyTag">-- ms</span>
+          </div>
+
+          <!-- Light/Dark Mode Switcher -->
+          <button class="top-icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode">
+            <span id="themeIcon">☀️</span>
+          </button>
+
+          <!-- API Config Modal Trigger -->
+          <button class="top-icon-btn" id="configBtn" title="API Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="notification-badge"></span>
+          </button>
+
+          <!-- User Avatar -->
+          <div class="user-avatar" title="Radiologist / Demo">👨‍⚕️</div>
+        </div>
+      </header>
+
+      <!-- ── Kinora Dashboard Bento Grid ─────────────────────────────────── -->
+      <main class="dashboard-grid">
+        
+        <!-- ── Row 1: Top Bento Cards ───────────────────────────────────── -->
+        <section class="bento-row-top">
+          
+          <!-- 1. Hero Overview Card (Fitness / Pulmonary Overview) -->
+          <div class="hero-card">
+            <div class="hero-bg-graphic"></div>
+
+            <!-- Left: Text content + 3 Stat Pills -->
+            <div class="hero-left-col">
+              <div class="hero-header">
+                <div class="hero-salutation">Good morning, Radiologist</div>
+                <div class="hero-title">
+                  <span>Pulmonary Overview</span>
+                  <span class="ecg-mini">📈</span>
+                </div>
+                <div class="hero-subtitle">
+                  Automated Attention U-Net deep learning model for bilateral lung field segmentation and thoracic diagnostics.
+                </div>
+              </div>
+
+              <!-- 3 Floating Glassmorphic Stat Pills -->
+              <div class="hero-stats-row">
+                <div class="hero-stat-pill">
+                  <div class="stat-pill-top">
+                    <div class="stat-pill-icon">🫁</div>
+                    <span class="stat-pill-label">Coverage</span>
+                  </div>
+                  <div class="stat-pill-val" id="heroCoverageVal">28.4%</div>
+                  <div class="stat-pill-sub">Physiological Norm</div>
+                </div>
+
+                <div class="hero-stat-pill">
+                  <div class="stat-pill-top">
+                    <div class="stat-pill-icon">⚡</div>
+                    <span class="stat-pill-label">Confidence</span>
+                  </div>
+                  <div class="stat-pill-val" id="heroConfidenceVal">94%</div>
+                  <div class="stat-pill-sub">Optimal Calibration</div>
+                </div>
+
+                <div class="hero-stat-pill">
+                  <div class="stat-pill-top">
+                    <div class="stat-pill-icon">⚖️</div>
+                    <span class="stat-pill-label">Balance</span>
+                  </div>
+                  <div class="stat-pill-val" id="heroBalanceVal">Symmetric</div>
+                  <div class="stat-pill-sub" id="heroBalanceSub">Bilateral 50:50</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Dedicated 3D Anatomy Lung Image (Never Overlaps) -->
+            <div class="hero-right-col">
+              <img src="/images/hero-lungs.jpg" alt="3D Anatomical Lung Visualization" class="hero-anatomy-img">
+            </div>
+
+          </div>
+
+          <!-- 2. Activity Progress (Concentric Rings Card) -->
+          <div class="activity-card">
+            <div class="card-top">
+              <div class="card-heading">Segmentation QC</div>
+              <div class="select-pill">Today ▾</div>
+            </div>
+
+            <div class="rings-stage">
+              <svg class="rings-svg" width="170" height="170" viewBox="0 0 160 160" style="width:170px;height:170px;display:block;margin:0 auto;">
+                <!-- Outer Ring (Dice) -->
+                <circle class="ring-bg" cx="80" cy="80" r="70" fill="none" stroke-width="12"/>
+                <circle class="ring-outer" id="ringDice" cx="80" cy="80" r="70" fill="none" stroke-width="12" stroke-linecap="round"/>
+
+                <!-- Middle Ring (IoU) -->
+                <circle class="ring-bg" cx="80" cy="80" r="55" fill="none" stroke-width="12"/>
+                <circle class="ring-middle" id="ringIou" cx="80" cy="80" r="55" fill="none" stroke-width="12" stroke-linecap="round"/>
+
+                <!-- Inner Ring (Coverage) -->
+                <circle class="ring-bg" cx="80" cy="80" r="40" fill="none" stroke-width="12"/>
+                <circle class="ring-inner" id="ringCov" cx="80" cy="80" r="40" fill="none" stroke-width="12" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="rings-metrics-row">
+              <div class="ring-metric-col">
+                <div class="metric-col-icon" style="color: var(--accent-lime)">🎯</div>
+                <div class="metric-col-label">Dice</div>
+                <div class="metric-col-val" id="ringValDice">0.952</div>
+                <div class="metric-col-sub">Target 1.0</div>
+              </div>
+
+              <div class="ring-metric-col">
+                <div class="metric-col-icon" style="color: var(--accent-emerald)">📐</div>
+                <div class="metric-col-label">IoU</div>
+                <div class="metric-col-val" id="ringValIou">0.901</div>
+                <div class="metric-col-sub">Target 1.0</div>
+              </div>
+
+              <div class="ring-metric-col">
+                <div class="metric-col-icon" style="color: var(--accent-cyan)">⏱️</div>
+                <div class="metric-col-label">Latency</div>
+                <div class="metric-col-val" id="ringValLatency">42 ms</div>
+                <div class="metric-col-sub">Realtime</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Calories & Macros (Donut Volume Breakdown Card) -->
+          <div class="donut-card">
+            <div class="card-top">
+              <div class="card-heading">Thoracic Volume</div>
+              <div class="select-pill">PA View ▾</div>
+            </div>
+
+            <div class="donut-stage">
+              <svg class="donut-svg" width="160" height="160" viewBox="0 0 160 160" style="width:160px;height:160px;transform:rotate(-90deg);display:block;margin:0 auto;">
+                <circle cx="80" cy="80" r="62" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="18"/>
+                <!-- Left Lung Segment (50.4%) -->
+                <circle id="donutLeft" cx="80" cy="80" r="62" fill="none" stroke="var(--accent-lime)" stroke-width="18" stroke-dasharray="196 390" stroke-dashoffset="0"/>
+                <!-- Right Lung Segment (49.6%) -->
+                <circle id="donutRight" cx="80" cy="80" r="62" fill="none" stroke="var(--accent-emerald)" stroke-width="18" stroke-dasharray="194 390" stroke-dashoffset="-196"/>
+              </svg>
+              <div class="donut-center-info">
+                <div class="donut-center-val" id="donutTotalCoverage">28.4%</div>
+                <div class="donut-center-label">Lung Area</div>
+              </div>
+            </div>
+
+            <div class="donut-legend">
+              <div class="legend-col">
+                <div class="legend-pct"><span class="legend-dot-lime"></span><span id="donutLeftPct">50.4%</span></div>
+                <div class="legend-name">Left Lung</div>
+                <div class="legend-grams" id="donutLeftArea">Hemithorax</div>
+              </div>
+
+              <div class="legend-col">
+                <div class="legend-pct"><span class="legend-dot-green"></span><span id="donutRightPct">49.6%</span></div>
+                <div class="legend-name">Right Lung</div>
+                <div class="legend-grams" id="donutRightArea">Hemithorax</div>
+              </div>
+
+              <div class="legend-col">
+                <div class="legend-pct"><span class="legend-dot-teal"></span><span id="donutQcPct">100%</span></div>
+                <div class="legend-name">QC Verdict</div>
+                <div class="legend-grams" id="donutQcLabel">Passed</div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ── Row 2: Middle Bento Card (Interactive Workspace & Scanner) ─ -->
+        <section class="workspace-card">
+          
+          <!-- Kinora Pill Tabs Header -->
+          <div class="tabs-kinora">
+            <button class="tab-btn-kinora active" data-tab="overlayTab">🩻 Clinical Overlay</button>
+            <button class="tab-btn-kinora" data-tab="compareTab">🔄 Split Curtain</button>
+            <button class="tab-btn-kinora" data-tab="maskTab">🫁 Binary Mask</button>
+            <button class="tab-btn-kinora" data-tab="originalTab">🖼️ Raw CXR</button>
+            <button class="tab-btn-kinora" data-tab="diagnosticsTab">📊 Diagnostics</button>
+            <button class="tab-btn-kinora" data-tab="analysisTab">🧠 AI Analysis</button>
+            <button class="tab-btn-kinora" data-tab="trainingTab">📈 Training Curves</button>
+            <button class="tab-btn-kinora" data-tab="exportTab">💾 Export Hub</button>
+          </div>
+
+          <!-- Split Workspace: Input on left, Viewer on right -->
+          <div class="workspace-body">
+            
+            <!-- Left Input Column -->
+            <div class="input-col">
+              
+              <!-- Dropzone -->
+              <div class="dropzone-kinora" id="dropzone">
+                <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.dcm" class="hidden">
+                <div class="dropzone-icon">🩻</div>
+                <div class="dropzone-title">Drop radiograph or <span class="browse-accent">browse</span></div>
+                <div class="dropzone-sub">PNG, JPG, JPEG, DICOM (.dcm)</div>
+              </div>
+
+              <!-- Indiana CXR Test Chips -->
+              <div class="sample-section">
+                <div class="sample-head">
+                  <span>Indiana CXR Samples:</span>
+                  <button class="btn-kinora-ghost" id="refreshSamplesBtn">Refresh</button>
+                </div>
+                <div class="sample-chips-row" id="sampleChips">
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Loading sample scans...</div>
+                </div>
+              </div>
+
+              <!-- Active File Card -->
+              <div class="selected-file-box hidden" id="activeFileCard">
+                <div class="file-info-row">
+                  <div class="file-thumb-square" id="fileThumb"></div>
+                  <div class="file-details">
+                    <div class="file-title-txt" id="selectedFileName">filename.png</div>
+                    <div class="file-size-txt" id="selectedFileSize">0 KB</div>
+                  </div>
+                </div>
+                <button class="btn-kinora-primary" id="runInferenceBtn">
+                  <span>⚡</span>
+                  <span>Segment Lung Fields</span>
+                </button>
+              </div>
+
+              <!-- Pipeline Progress Tracker -->
+              <div class="pipeline-box hidden" id="pipelineTracker">
+                <div class="pipeline-bar"><div class="pipeline-fill" id="pipelineProgressFill"></div></div>
+                <div class="pipeline-steps-kinora">
+                  <div class="step-item-k" id="step1"><span class="step-dot-k"></span><span>Upload</span></div>
+                  <div class="step-item-k" id="step2"><span class="step-dot-k"></span><span>Preproc</span></div>
+                  <div class="step-item-k" id="step3"><span class="step-dot-k"></span><span>Attention U-Net</span></div>
+                  <div class="step-item-k" id="step4"><span class="step-dot-k"></span><span>Postproc</span></div>
+                  <div class="step-item-k" id="step5"><span class="step-dot-k"></span><span>QC Pass</span></div>
+                </div>
+                <div class="pipeline-log-txt" id="pipelineStatusText">Initializing model pipeline...</div>
+              </div>
+
+            </div>
+
+            <!-- Right Workspace Viewer Stage (All 8 Tabs Render Here) -->
+            <div class="viewer-card-pane">
+              
+              <!-- Tab 1: Clinical Overlay -->
+              <div class="tab-pane active" id="overlayTab">
+                <div class="stage-toolbar">
+                  <div class="tool-cluster">
+                    <label style="color: var(--text-muted)">Opacity:</label>
+                    <input type="range" id="overlayOpacitySlider" min="10" max="100" value="65" class="slider-k">
+                    <span id="opacityVal" style="font-family: var(--font-mono); font-weight: 700;">65%</span>
+                  </div>
+                  <div class="tool-cluster">
+                    <label style="color: var(--text-muted)">Palette:</label>
+                    <select id="overlayColorSelect" class="select-k">
+                      <option value="lime" selected>Electric Lime (Kinora)</option>
+                      <option value="teal">Neon Teal</option>
+                      <option value="emerald">Emerald Green</option>
+                      <option value="coral">Hot Coral</option>
+                      <option value="sky">Electric Sky</option>
+                    </select>
+                  </div>
+                  <button class="btn-kinora-ghost" id="fullscreenOverlayBtn">⛶ Fullscreen</button>
+                </div>
+                <div class="screen-stage" id="overlayStage">
+                  <div class="screen-empty-placeholder" id="overlayPlaceholder">
+                    <div class="empty-icon">🩻</div>
+                    <div>Select or upload a radiograph on the left to see the clinical overlay.</div>
+                  </div>
+                  <div class="overlay-wrap hidden" id="overlayWrapper">
+                    <img id="baseImage" class="base-img" alt="Original CXR">
+                    <canvas id="maskCanvas" class="mask-canvas-el"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Split Curtain Comparison -->
+              <div class="tab-pane hidden" id="compareTab">
+                <div class="stage-toolbar">
+                  <span>Interactive Split Curtain: Drag divider horizontally to compare radiograph vs segmented lung boundaries.</span>
+                </div>
+                <div class="screen-stage" id="comparisonStage">
+                  <div class="screen-empty-placeholder" id="comparePlaceholder">
+                    <div class="empty-icon">🔄</div>
+                    <div>Run inference to enable interactive before/after split view.</div>
+                  </div>
+                  <div class="split-wrap hidden" id="splitWrapper">
+                    <img id="compareBeforeImg" class="base-img" alt="Raw CXR">
+                    <div class="split-layer-over" id="splitOverlayContainer">
+                      <img id="compareAfterImg" alt="Clinical Overlay">
+                    </div>
+                    <div class="split-divider-handle" id="splitHandle">
+                      <div class="split-divider-line"></div>
+                      <div class="split-divider-circle">↔</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Binary Mask -->
+              <div class="tab-pane hidden" id="maskTab">
+                <div class="stage-toolbar">
+                  <label><input type="checkbox" id="invertMaskCheckbox"> Invert Mask (Black Lung Fields)</label>
+                  <span class="select-pill" id="maskDimTag">256 × 256 px</span>
+                </div>
+                <div class="screen-stage">
+                  <div class="screen-empty-placeholder" id="maskPlaceholder">
+                    <div class="empty-icon">🫁</div>
+                    <div>Binary lung segmentation mask will render here.</div>
+                  </div>
+                  <img id="binaryMaskImg" class="display-img hidden" alt="Binary Mask">
+                </div>
+              </div>
+
+              <!-- Tab 4: Raw CXR -->
+              <div class="tab-pane hidden" id="originalTab">
+                <div class="stage-toolbar">
+                  <div class="tool-cluster">
+                    <label style="color: var(--text-muted)">Brightness:</label>
+                    <input type="range" id="origBrightness" min="50" max="150" value="100" class="slider-k">
+                    <span id="origBrightnessVal">100%</span>
+                  </div>
+                  <div class="tool-cluster">
+                    <label style="color: var(--text-muted)">Contrast:</label>
+                    <input type="range" id="origContrast" min="50" max="200" value="100" class="slider-k">
+                    <span id="origContrastVal">100%</span>
+                  </div>
+                  <label><input type="checkbox" id="origInvert"> Invert (Negative Mode)</label>
+                  <button class="btn-kinora-ghost" id="origResetFilters">Reset</button>
+                </div>
+                <div class="screen-stage">
+                  <div class="screen-empty-placeholder" id="origPlaceholder">
+                    <div class="empty-icon">🖼️</div>
+                    <div>Input radiograph will render here with full clinical viewing adjustments.</div>
+                  </div>
+                  <img id="originalViewImg" class="display-img hidden" alt="Original CXR">
+                </div>
+              </div>
+
+              <!-- Tab 5: Quantitative Diagnostics -->
+              <div class="tab-pane hidden" id="diagnosticsTab" style="padding: 1.5rem; background: var(--bg-card);">
+                <div class="diagnostics-bento">
+                  <div class="diag-subcard">
+                    <h4>Bilateral Lung Split (L vs R)</h4>
+                    <div class="split-bar-wrap">
+                      <div class="split-l" id="splitLeftBar" style="width: 50%;">50% Left</div>
+                      <div class="split-r" id="splitRightBar" style="width: 50%;">50% Right</div>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;" id="diagSymmetryDesc">
+                      Bilateral volume balanced and within physiological variance.
+                    </div>
+                  </div>
+
+                  <div class="diag-subcard">
+                    <h4>Multi-Axial Quality Radar</h4>
+                    <canvas id="radarCanvas" width="340" height="200" style="display: block; margin: 0 auto;"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 6: AI Clinical Analysis -->
+              <div class="tab-pane hidden" id="analysisTab" style="padding: 1.5rem; background: var(--bg-card);">
+                <div class="diag-subcard" style="margin-bottom: 1.25rem;">
+                  <h3 id="analysisHeadline" style="font-size: 1.1rem; color: var(--accent-lime); margin-bottom: 0.35rem;">Automated Segmentation Impression</h3>
+                  <div id="analysisTimestamp" style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.75rem;">Analysis Timestamp: --</div>
+                  <p id="analysisNotes" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+                    No scan evaluated yet. Submit a chest X-ray to generate clinical notes and automated morphological verification.
+                  </p>
+                </div>
+
+                <div class="diagnostics-bento">
+                  <div class="diag-subcard">
+                    <h4>Morphological Pipeline Log</h4>
+                    <ul id="pipelineLogList" style="list-style: none; font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.35rem;">
+                      <li>Awaiting inference run</li>
+                    </ul>
+                  </div>
+
+                  <div class="diag-subcard">
+                    <h4>Model Architecture Specifications</h4>
+                    <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">
+                      <tr style="border-bottom: 1px solid var(--border-subtle);"><td style="padding: 0.4rem 0; color: var(--text-muted)">Architecture</td><td style="text-align: right; font-weight: 700">Attention U-Net</td></tr>
+                      <tr style="border-bottom: 1px solid var(--border-subtle);"><td style="padding: 0.4rem 0; color: var(--text-muted)">Backbone</td><td style="text-align: right; font-weight: 700">EfficientNetB0</td></tr>
+                      <tr style="border-bottom: 1px solid var(--border-subtle);"><td style="padding: 0.4rem 0; color: var(--text-muted)">Attention Gates</td><td style="text-align: right; font-weight: 700">Additive Sigmoid (4x)</td></tr>
+                      <tr style="border-bottom: 1px solid var(--border-subtle);"><td style="padding: 0.4rem 0; color: var(--text-muted)">Loss Function</td><td style="text-align: right; font-weight: 700">BCE + Dice (0.5/0.5)</td></tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 7: Training Curves -->
+              <div class="tab-pane hidden" id="trainingTab" style="padding: 1.5rem; background: var(--bg-card);">
+                <div class="stage-toolbar" style="margin-bottom: 1rem;">
+                  <span>Real epoch history logged from Indiana CXR training:</span>
+                  <span class="select-pill" id="trainingEpochCount">13 Epochs</span>
+                </div>
+                <div style="background: #000000; border-radius: var(--radius-md); padding: 1rem;">
+                  <canvas id="trainingChartCanvas" width="760" height="280" style="display: block; margin: 0 auto; max-width: 100%;"></canvas>
+                  <div style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; font-size: 0.78rem;">
+                    <span><span style="display: inline-block; width: 12px; height: 3px; background: #a3e635; margin-right: 4px;"></span> Train Dice</span>
+                    <span><span style="display: inline-block; width: 12px; height: 3px; background: #38bdf8; margin-right: 4px;"></span> Val Dice</span>
+                    <span><span style="display: inline-block; width: 12px; height: 3px; background: #22c55e; margin-right: 4px;"></span> Train IoU</span>
+                    <span><span style="display: inline-block; width: 12px; height: 3px; background: #fbbf24; margin-right: 4px;"></span> Val IoU</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 8: Export Hub -->
+              <div class="tab-pane hidden" id="exportTab" style="padding: 1.5rem; background: var(--bg-card);">
+                <h3 style="font-size: 1.15rem; margin-bottom: 0.35rem;">Export Diagnostic Assets</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Download clinical segmentation masks, overlays, and structured JSON/CSV reports.</p>
+
+                <div class="export-tiles-grid">
+                  <div class="export-tile">
+                    <div class="export-tile-icon">🫁</div>
+                    <h4>Binary Mask (PNG)</h4>
+                    <p>Monochrome lung segmentation mask.</p>
+                    <button class="btn-kinora-secondary" id="downloadMaskBtn" disabled>Download Mask</button>
+                  </div>
+
+                  <div class="export-tile">
+                    <div class="export-tile-icon">🩻</div>
+                    <h4>Clinical Overlay (PNG)</h4>
+                    <p>Translucent colored lung overlay on radiograph.</p>
+                    <button class="btn-kinora-secondary" id="downloadOverlayBtn" disabled>Download Overlay</button>
+                  </div>
+
+                  <div class="export-tile">
+                    <div class="export-tile-icon">📄</div>
+                    <h4>Report (JSON)</h4>
+                    <p>Machine-readable diagnostic schema with metrics & timings.</p>
+                    <button class="btn-kinora-secondary" id="downloadJsonBtn" disabled>Download JSON</button>
+                  </div>
+
+                  <div class="export-tile">
+                    <div class="export-tile-icon">📊</div>
+                    <h4>Case Summary (CSV)</h4>
+                    <p>Tabular case record for statistical auditing.</p>
+                    <button class="btn-kinora-secondary" id="downloadCsvBtn" disabled>Download CSV</button>
+                  </div>
+                </div>
+
+                <div style="text-align: center; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+                  <button class="btn-kinora-primary" id="printReportBtn" disabled style="display: inline-flex;">
+                    <span>🖨️ Print Clinical Summary Card</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ── Row 3: Bottom Bento Cards (Tracking + Latency + Recent Cases) -->
+        <section class="bento-row-bottom">
+          
+          <!-- 1. Sleep Tracking Style: Lung Area Distribution Across Recent Scans -->
+          <div class="bottom-card">
+            <div class="card-top">
+              <div class="card-heading">Coverage Tracking</div>
+              <div class="select-pill">Week ▾</div>
+            </div>
+
+            <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.25rem;">
+              <span style="font-size: 1.6rem; font-weight: 800; font-family: var(--font-mono);" id="trackingAvgCoverage">28.4%</span>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Avg. Area</span>
+            </div>
+
+            <div class="capsule-bars-container">
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 65%;"></div></div>
+                <span class="capsule-bar-label">Tue</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 72%;"></div></div>
+                <span class="capsule-bar-label">Wed</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 68%;"></div></div>
+                <span class="capsule-bar-label">Thu</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 80%;"></div></div>
+                <span class="capsule-bar-label">Fri</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 75%;"></div></div>
+                <span class="capsule-bar-label">Sat</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" style="height: 70%;"></div></div>
+                <span class="capsule-bar-label">Sun</span>
+              </div>
+              <div class="capsule-bar-col">
+                <div class="capsule-bar-bg"><div class="capsule-bar-fill" id="capsuleActiveDay" style="height: 78%;"></div></div>
+                <span class="capsule-bar-label" style="color: var(--accent-lime); font-weight: 700;">Mon</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Heart Rate Weekly Style: Latency / Sparkline Trend Card -->
+          <div class="bottom-card">
+            <div class="card-top">
+              <div class="card-heading">Model Inference Speed</div>
+              <div class="select-pill">BPM / ms</div>
+            </div>
+
+            <div style="display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.25rem;">
+              <span style="font-size: 1.6rem; font-weight: 800; font-family: var(--font-mono); color: var(--accent-lime);" id="sparklineAvgMs">42 ms</span>
+              <span style="font-size: 0.78rem; color: var(--accent-emerald);">↓ 12% faster</span>
+            </div>
+
+            <div class="sparkline-stage">
+              <canvas id="sparklineCanvas" class="sparkline-canvas" width="280" height="95"></canvas>
+            </div>
+          </div>
+
+          <!-- 3. Upcoming Workouts Style: Recent Patient / CXR Cases -->
+          <div class="bottom-card">
+            <div class="card-top">
+              <div class="card-heading">Recent Cases</div>
+              <button class="btn-kinora-ghost" id="viewAllCasesBtn">View all</button>
+            </div>
+
+            <div class="cases-list-k" id="recentCasesContainer">
+              <div style="font-size: 0.8rem; color: var(--text-muted); padding: 1rem 0; text-align: center;">
+                No scans evaluated yet. Select a sample above to view results here.
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- ── Slide-Over History Drawer ──────────────────────────────────────── -->
+  <aside class="history-drawer-k" id="historyDrawer">
+    <div class="drawer-head-k">
+      <h3 style="font-size: 1rem;">Session Case History</h3>
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <button class="btn-kinora-ghost" id="clearHistoryBtn">Clear</button>
+        <button class="top-icon-btn" id="closeHistoryBtn" style="width: 32px; height: 32px;">✕</button>
+      </div>
+    </div>
+    <div class="drawer-list-k" id="historyList">
+      <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 2rem 0;">No evaluated scans in this session yet.</div>
+    </div>
+  </aside>
+
+  <!-- ── Backend API Config Modal ───────────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="configModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 1rem;">FastAPI Backend Settings</h3>
+        <button class="top-icon-btn" id="closeConfigModal" style="width: 32px; height: 32px;">✕</button>
+      </div>
+      <div class="modal-content">
+        <label style="font-size: 0.82rem; color: var(--text-secondary)">Target Backend REST Endpoint:</label>
+        <input type="text" id="backendUrlInput" class="input-txt" placeholder="http://127.0.0.1:8000">
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.72rem; color: var(--text-muted);">
+          <span>Quick presets:</span>
+          <button class="btn-kinora-ghost chip-preset" data-url="http://127.0.0.1:8000">Local (127.0.0.1:8000)</button>
+          <button class="btn-kinora-ghost chip-preset" data-url="https://medical-imaging-ai-pulmovision-production.up.railway.app">Cloud (Railway Production)</button>
+        </div>
+
+        <div id="configTestResult" style="display: none; padding: 0.6rem; border-radius: var(--radius-sm); font-size: 0.78rem; font-family: var(--font-mono);"></div>
+      </div>
+      <div class="modal-action-row">
+        <button class="btn-kinora-secondary" id="testConfigBtn">Test Connection</button>
+        <button class="btn-kinora-primary" id="saveConfigBtn">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Shelf -->
+  <div class="toast-shelf" id="toastContainer"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

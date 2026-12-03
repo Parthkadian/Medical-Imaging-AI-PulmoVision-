@@ -1,0 +1,21 @@
+{
+  "name": "pulmovision-lung-segmentation-system",
+  "version": "3.0.0",
+  "description": "Attention U-Net Lung Segmentation System with Node.js Analytics Dashboard & FastAPI Backend",
+  "scripts": {
+    "start": "node dashboard/server.js",
+    "dashboard": "node dashboard/server.js",
+    "dev": "node --watch dashboard/server.js",
+    "api": "venv310\\Scripts\\python.exe -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --reload"
+  },
+  "keywords": [
+    "deep-learning",
+    "medical-imaging",
+    "lung-segmentation",
+    "unet",
+    "nodejs",
+    "fastapi"
+  ],
+  "author": "",
+  "license": "MIT"
+}

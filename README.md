@@ -3,15 +3,14 @@
 <img src="https://img.shields.io/badge/Python-3.10-3776AB?style=for-the-badge&logo=python&logoColor=white" />
 <img src="https://img.shields.io/badge/TensorFlow-2.15-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" />
 <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
-<img src="https://img.shields.io/badge/Streamlit-1.38-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" />
-<img src="https://img.shields.io/badge/Plotly-5.24-3F4F75?style=for-the-badge&logo=plotly&logoColor=white" />
+<img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
 <img src="https://img.shields.io/badge/DICOM-Ready-0080FF?style=for-the-badge&logo=dicom&logoColor=white" />
 
 ---
 
 # 🫁 PulmoVision AI
 
-### Attention U-Net Lung Segmentation · FastAPI Backend · Streamlit Analytics Dashboard
+### Attention U-Net Lung Segmentation · FastAPI Backend · Node.js Clinical Dashboard
 
 *A full-stack AI/ML system for automated lung region segmentation from chest radiographs — built as an end-to-end portfolio project demonstrating deep learning, REST API design, and clinical-grade data visualisation.*
 
@@ -25,7 +24,7 @@ PulmoVision AI is a complete **medical image segmentation pipeline** that:
 
 - Trains a custom **Attention U-Net** model on Indiana University chest X-ray data
 - Exposes inference through a **production-style FastAPI** REST backend (`/predict-full`)
-- Presents results via a **premium Streamlit dashboard** with Plotly analytics, session history, DICOM support, and multi-format export
+- Presents results via a **modern Node.js clinical dashboard** with multi-axial diagnostics, interactive split curtain comparison, session history, DICOM support, and multi-format export
 - Includes a rigorous **evaluation pipeline** (`evaluate.py`) reporting real test-set metrics — not placeholder values
 
 > ⚕️ **Research use only.** Not intended for clinical diagnosis without appropriate regulatory validation.
@@ -39,9 +38,9 @@ PulmoVision AI is a complete **medical image segmentation pipeline** that:
 │                       PulmoVision AI                            │
 │                                                                 │
 │   ┌─────────────┐    HTTP/REST     ┌──────────────────────┐    │
-│   │  Streamlit  │ ◄──────────────► │  FastAPI Backend     │    │
+│   │   Node.js   │ ◄──────────────► │  FastAPI Backend     │    │
 │   │  Dashboard  │                  │  /predict-full       │    │
-│   │  (Port 8501)│                  │  /health  /metrics   │    │
+│   │  (Port 3000)│                  │  /health  /metrics   │    │
 │   └─────────────┘                  │  /model-info         │    │
 │                                    └──────────┬───────────┘    │
 │                                               │                │
@@ -80,16 +79,16 @@ PulmoVision AI is a complete **medical image segmentation pipeline** that:
 | `/history` | `GET` | Session prediction log (in-memory) |
 | `/docs` | `GET` | Auto-generated OpenAPI / Swagger UI |
 
-### 📊 Streamlit Dashboard
-- **8 result tabs:** Original · Binary Mask · Clinical Overlay · Diagnostics · AI Analysis · Export · Compare · Training Curve
-- **Real-time KPI strip:** Dice, IoU, inference latency, API ping, success rate
-- **Plotly analytics:** Coverage gauge, L/R bar chart, performance radar, training curve
-- **Clinical interpretation:** Automatic coverage context, symmetry analysis, QC verdict
-- **Side-by-side Compare tab:** Original | Overlay | Mask in one view
-- **📈 Training Curve tab:** Train vs Val Dice over epochs with overfit gap metric
-- **DICOM `.dcm` support:** Medical-grade file loading via PyDICOM
-- **Export:** Binary mask PNG · Clinical overlay PNG · JSON diagnostic report · CSV row · Full ZIP
-- **Session history:** Coverage trend chart, reload previous results, clear button
+### 📊 Node.js Clinical Dashboard
+- **8 result tabs:** Clinical Overlay · Split Curtain · Binary Mask · Original CXR · Diagnostics · AI Analysis · Training Curve · Export
+- **Real-time KPI strip:** Dice, IoU, inference latency, API health & ping, quality assurance
+- **Interactive analytics:** Total lung area coverage gauge, L/R split bar, multi-axial performance radar, epoch training curves
+- **Clinical interpretation:** Automatic coverage context, bilateral symmetry analysis, QC verdict
+- **Interactive Split Curtain tab:** Dynamic dragging before/after curtain
+- **📈 Training Curve tab:** Real epoch training history logged during model training
+- **DICOM `.dcm` support:** Medical-grade file loading via PyDICOM backend
+- **Export:** Binary mask PNG · Clinical overlay PNG · JSON diagnostic report · CSV case summary · Printable report
+- **Session history:** Slide-out drawer, click-to-reload historical scans, clear history
 
 ---
 
@@ -116,8 +115,12 @@ lung-segmentation-system/
 │   └── prepare_dataset.py       # Dataset split utility
 │
 ├── dashboard/
-│   └── streamlit_app.py         # Streamlit UI (1600+ lines, 8 tabs)
-│
+│   ├── server.js                # High-performance Node.js server
+│   ├── package.json             # Dashboard scripts & configuration
+│   └── public/
+│       ├── index.html           # Modern responsive dashboard UI
+│       ├── css/style.css        # Clinical glassmorphic dark/light theme
+│       └── js/app.js            # Pure client-side application logic
 ├── train_lung_unet.py            # Entry point: full training pipeline
 ├── evaluate.py                   # Test-set evaluation with adaptive thresholding
 ├── run_pipeline.py               # End-to-end pipeline runner
@@ -187,27 +190,27 @@ pip install -r requirements.txt
 
 ```bash
 # Windows
-venv310\Scripts\uvicorn.exe api.app:app --host 127.0.0.1 --port 8000 --reload
+.\venv310\Scripts\python.exe -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --reload
 
 # Linux/macOS
-uvicorn api.app:app --host 127.0.0.1 --port 8000 --reload
+python3 -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 API docs available at: **http://localhost:8000/docs**
 
-### 3. Start the Streamlit Dashboard
+### 3. Start the Node.js Dashboard
 
 Open a second terminal:
 
 ```bash
-# Windows
-venv310\Scripts\streamlit.exe run dashboard/streamlit_app.py
+# Start from project root
+npm start
 
-# Linux/macOS
-streamlit run dashboard/streamlit_app.py
+# Or directly run server with Node.js
+node dashboard/server.js
 ```
 
-Dashboard available at: **http://localhost:8501**
+Dashboard available at: **http://localhost:3000**
 
 ---
 

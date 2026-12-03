@@ -1,0 +1,17 @@
+{
+  "name": "pulmovision-dashboard",
+  "version": "3.0.0",
+  "description": "PulmoVision AI - Clinical Lung Segmentation Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "lung-segmentation",
+    "dashboard",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT"
+}
